@@ -1,0 +1,255 @@
+﻿@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Employee - MIS Portal</title>
+    <link href="~/Content/bootstrap.css" rel="stylesheet" />
+    <style>
+        .form-horizontal {
+            margin-top: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .control-label {
+            font-weight: bold;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 6px 12px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        .btn {
+            padding: 6px 12px;
+            margin: 5px;
+            border-radius: 4px;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background-color: #007bff;
+            color: white;
+            border: none;
+        }
+
+        .btn-default {
+            background-color: #6c757d;
+            color: white;
+            border: none;
+        }
+
+        .alert {
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+        }
+
+        .alert-danger {
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+
+        .alert-success {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+        }
+    </style>
+</head>
+<body>
+    <div class="container body-content">
+        <h2>Create New Employee</h2>
+
+        <!-- Success Message -->
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success">
+                <strong>Success!</strong> @TempData["SuccessMessage"]
+            </div>
+        }
+
+        <!-- Error Message -->
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger">
+                <strong>Error!</strong> @Html.Raw(TempData["ErrorMessage"])
+            </div>
+        }
+
+        <form method="post" action="/Employee/Create" id="employeeForm">
+            <div class="form-horizontal">
+                <hr />
+
+                <div class="form-group">
+                    <label class="control-label col-md-2">Full Name *</label>
+                    <div class="col-md-10">
+                        <input type="text" name="FullName" class="form-control" required
+                               placeholder="Enter full name" />
+                        <small class="form-text text-muted">Minimum 2 characters required</small>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="control-label col-md-2">Gender *</label>
+                    <div class="col-md-10">
+                        <select name="Gender" class="form-control" required>
+                            <option value="">-- Select Gender --</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="control-label col-md-2">Date of Birth *</label>
+                    <div class="col-md-10">
+                        <input type="date" name="DOB" class="form-control" required
+                               max="@DateTime.Now.AddYears(-18).ToString("yyyy-MM-dd")"
+                               min="@DateTime.Now.AddYears(-65).ToString("yyyy-MM-dd")" />
+                        <small class="form-text text-muted">Age must be between 18 and 65 years</small>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="control-label col-md-2">Department *</label>
+                    <div class="col-md-10">
+                        <select name="DepartmentID" class="form-control" required>
+                            <option value="">-- Select Department --</option>
+                            @{
+                                var departments = ViewBag.Departments as List<MISWebPortal.Controllers.DepartmentController.Department>;
+                                if (departments != null && departments.Count > 0)
+                                {
+                                    foreach (var dept in departments)
+                                    {
+                                        <option value="@dept.DepartmentID">@dept.DepartmentName</option>
+                                    }
+                                }
+                                else
+                                {
+                                    <option value="" disabled>No departments available. Please create departments first.</option>
+                                }
+                            }
+                        </select>
+                        <small class="form-text text-muted">
+                            @if (departments != null && departments.Count == 0)
+                            {
+                                <a href="/Department/Create" class="text-danger">Create a department first</a>
+                            }
+                        </small>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="control-label col-md-2">Status *</label>
+                    <div class="col-md-10">
+                        <select name="Status" class="form-control" required>
+                            <option value="">-- Select Status --</option>
+                            <option value="Active">Active</option>
+                            <option value="Inactive">Inactive</option>
+                            <option value="On Leave">On Leave</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div class="col-md-offset-2 col-md-10">
+                        <button type="submit" class="btn btn-primary">Create Employee</button>
+                        <a href="/Employee" class="btn btn-default">Back to List</a>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <script src="~/Scripts/jquery-3.4.1.js"></script>
+    <script src="~/Scripts/bootstrap.js"></script>
+
+    <!-- CLIENT-SIDE VALIDATION -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var form = document.getElementById('employeeForm');
+
+            form.addEventListener('submit', function (e) {
+                var fullName = document.querySelector('input[name="FullName"]').value;
+                var gender = document.querySelector('select[name="Gender"]').value;
+                var dob = document.querySelector('input[name="DOB"]').value;
+                var department = document.querySelector('select[name="DepartmentID"]').value;
+                var status = document.querySelector('select[name="Status"]').value;
+
+                var errors = [];
+
+                // Name validation
+                if (!fullName.trim()) {
+                    errors.push('Full Name is required');
+                } else if (fullName.trim().length < 2) {
+                    errors.push('Full Name must be at least 2 characters');
+                }
+
+                // Gender validation
+                if (!gender) {
+                    errors.push('Please select Gender');
+                }
+
+                // Date of Birth validation
+                if (!dob) {
+                    errors.push('Date of Birth is required');
+                } else {
+                    var birthDate = new Date(dob);
+                    var today = new Date();
+                    var age = today.getFullYear() - birthDate.getFullYear();
+
+                    // Adjust age if birthday hasn't occurred this year
+                    if (today.getMonth() < birthDate.getMonth() ||
+                        (today.getMonth() === birthDate.getMonth() && today.getDate() < birthDate.getDate())) {
+                        age--;
+                    }
+
+                    if (age < 18) {
+                        errors.push('Employee must be at least 18 years old');
+                    }
+                    if (age > 65) {
+                        errors.push('Employee cannot be older than 65 years');
+                    }
+                }
+
+                // Department validation
+                if (!department) {
+                    errors.push('Please select Department');
+                }
+
+                // Status validation
+                if (!status) {
+                    errors.push('Please select Status');
+                }
+
+                // Show errors or submit
+                if (errors.length > 0) {
+                    e.preventDefault();
+                    alert('Please fix the following errors:\n\n• ' + errors.join('\n• '));
+                }
+            });
+
+            // Set max date (18 years ago) and min date (65 years ago)
+            var today = new Date();
+            var maxDate = new Date(today.getFullYear() - 18, today.getMonth(), today.getDate());
+            var minDate = new Date(today.getFullYear() - 65, today.getMonth(), today.getDate());
+
+            document.querySelector('input[name="DOB"]').max = maxDate.toISOString().split('T')[0];
+            document.querySelector('input[name="DOB"]').min = minDate.toISOString().split('T')[0];
+        });
+    </script>
+</body>
+</html>

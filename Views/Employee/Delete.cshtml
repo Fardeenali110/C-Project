@@ -1,0 +1,126 @@
+﻿@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delete Employee - MIS Portal</title>
+    <link href="~/Content/bootstrap.css" rel="stylesheet" />
+    <style>
+        .dl-horizontal dt {
+            float: left;
+            width: 160px;
+            text-align: right;
+            font-weight: bold;
+        }
+
+        .dl-horizontal dd {
+            margin-left: 180px;
+            margin-bottom: 10px;
+        }
+
+        .btn {
+            padding: 6px 12px;
+            margin: 5px;
+            border-radius: 4px;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-danger {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        .btn-default {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        h3 {
+            color: #dc3545;
+        }
+
+        .badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .badge-success {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .badge-danger {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        .badge-warning {
+            background-color: #ffc107;
+            color: black;
+        }
+    </style>
+</head>
+<body>
+    <div class="container body-content">
+        <h2>Delete Employee</h2>
+
+        <h3>Are you sure you want to delete this employee?</h3>
+        <div>
+            <hr />
+            <dl class="dl-horizontal">
+                <dt>Employee ID</dt>
+                <dd>@Model.EmployeeID</dd>
+
+                <dt>Full Name</dt>
+                <dd>@Model.FullName</dd>
+
+                <dt>Gender</dt>
+                <dd>@Model.Gender</dd>
+
+                <dt>Date of Birth</dt>
+                <dd>@Model.DOB.ToString("yyyy-MM-dd")</dd>
+
+                <dt>Department</dt>
+                <dd>
+                    @{
+                        var departments = ViewBag.Departments as List<MISWebPortal.Controllers.DepartmentController.Department>;
+                        var departmentName = "Not Assigned";
+                        if (departments != null)
+                        {
+                            var dept = departments.FirstOrDefault(d => d.DepartmentID == Model.DepartmentID);
+                            departmentName = dept?.DepartmentName ?? "Not Assigned";
+                        }
+                    }
+                    @departmentName
+                </dd>
+
+                <dt>Status</dt>
+                <dd>
+                    <span class="badge @(Model.Status == "Active" ? "badge-success" :
+                                       Model.Status == "Inactive" ? "badge-danger" :
+                                       "badge-warning")">
+                        @Model.Status
+                    </span>
+                </dd>
+            </dl>
+
+            <form method="post" action="/Employee/DeleteConfirmed/@Model.EmployeeID">
+                <div>
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                    <a href="/Employee" class="btn btn-default">Back to List</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="~/Scripts/jquery-3.4.1.js"></script>
+    <script src="~/Scripts/bootstrap.js"></script>
+</body>
+</html>

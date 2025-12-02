@@ -1,0 +1,142 @@
+﻿@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Department - MIS Portal</title>
+    <link href="~/Content/bootstrap.css" rel="stylesheet" />
+    <style>
+        .form-horizontal {
+            margin-top: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .control-label {
+            font-weight: bold;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 6px 12px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        .btn {
+            padding: 6px 12px;
+            margin: 5px;
+            border-radius: 4px;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background-color: #007bff;
+            color: white;
+            border: none;
+        }
+
+        .btn-default {
+            background-color: #6c757d;
+            color: white;
+            border: none;
+        }
+
+        .alert {
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+        }
+
+        .alert-danger {
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+
+        .alert-success {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+        }
+    </style>
+</head>
+<body>
+    <div class="container body-content">
+        <h2>Edit Department</h2>
+
+        <!-- Success Message -->
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success">
+                <strong>Success!</strong> @TempData["SuccessMessage"]
+            </div>
+        }
+
+        <!-- Error Message -->
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger">
+                <strong>Error!</strong> @Html.Raw(TempData["ErrorMessage"])
+            </div>
+        }
+
+        <form method="post" action="/Department/Edit/@Model.DepartmentID" id="departmentForm">
+            <div class="form-horizontal">
+                <hr />
+
+                <input type="hidden" name="DepartmentID" value="@Model.DepartmentID" />
+
+                <div class="form-group">
+                    <label class="control-label col-md-2">Department Name</label>
+                    <div class="col-md-10">
+                        <input type="text" name="DepartmentName" class="form-control" required
+                               value="@Model.DepartmentName" />
+                        <small class="form-text text-muted">Minimum 2 characters required</small>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div class="col-md-offset-2 col-md-10">
+                        <button type="submit" class="btn btn-primary">Save</button>
+                        <a href="/Department" class="btn btn-default">Back to List</a>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <script src="~/Scripts/jquery-3.4.1.js"></script>
+    <script src="~/Scripts/bootstrap.js"></script>
+
+    <!-- CLIENT-SIDE VALIDATION -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var form = document.getElementById('departmentForm');
+
+            form.addEventListener('submit', function (e) {
+                var departmentName = document.querySelector('input[name="DepartmentName"]').value;
+                var errors = [];
+
+                if (!departmentName.trim()) {
+                    errors.push('Department Name is required');
+                } else if (departmentName.trim().length < 2) {
+                    errors.push('Department Name must be at least 2 characters');
+                }
+
+                if (errors.length > 0) {
+                    e.preventDefault();
+                    alert('Please fix errors:\n\n• ' + errors.join('\n• '));
+                }
+            });
+        });
+    </script>
+</body>
+</html>

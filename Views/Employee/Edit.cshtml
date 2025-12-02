@@ -1,0 +1,12 @@
+﻿<div class="form-group">
+    <label class="control-label col-md-2">Department</label>
+    <div class="col-md-10">
+        <select name="DepartmentID" class="form-control" required>
+            <option value="1" @(Model.DepartmentID == 1 ? "selected" : "")>IT Department</option>
+            <option value="2" @(Model.DepartmentID == 2 ? "selected" : "")>HR Department</option>
+            <option value="3" @(Model.DepartmentID == 3 ? "selected" : "")>Finance Department</option>
+            <option value="4" @(Model.DepartmentID == 4 ? "selected" : "")>Marketing Department</option>
+            <option value="5" @(Model.DepartmentID == 5 ? "selected" : "")>Operations Department</option>
+        </select>
+    </div>
+</div>

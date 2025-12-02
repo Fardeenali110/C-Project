@@ -1,0 +1,157 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Departments - MIS Portal</title>
+    <link href="~/Content/bootstrap.css" rel="stylesheet" />
+    <style>
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        .table-bordered th, .table-bordered td {
+            border: 1px solid #dee2e6;
+            padding: 8px;
+        }
+
+        .table-striped tbody tr:nth-child(odd) {
+            background-color: rgba(0,0,0,.05);
+        }
+
+        .thead-dark th {
+            background-color: #343a40;
+            color: white;
+        }
+
+        .btn {
+            padding: 4px 8px;
+            margin: 2px;
+            border-radius: 4px;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 12px;
+        }
+
+        .btn-success {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .btn-info {
+            background-color: #17a2b8;
+            color: white;
+        }
+
+        .btn-warning {
+            background-color: #ffc107;
+            color: black;
+        }
+
+        .btn-danger {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        .btn-sm {
+            padding: 3px 6px;
+            font-size: 11px;
+        }
+
+        .alert {
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+        }
+
+        .alert-success {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+        }
+
+        .alert-info {
+            background-color: #d1ecf1;
+            border-color: #bee5eb;
+            color: #0c5460;
+        }
+
+        .alert-danger {
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <div class="container body-content">
+        <h2>Department Management</h2>
+
+        <p>
+            <a href="/Department/Create" class="btn btn-success">Create New Department</a>
+            <a href="/Employee" class="btn btn-primary">Manage Employees</a>
+        </p>
+
+        <!-- Success Message -->
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success">
+                <strong>Success!</strong> @TempData["SuccessMessage"]
+            </div>
+        }
+
+        <!-- Error Message -->
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger">
+                <strong>Error!</strong> @Html.Raw(TempData["ErrorMessage"])
+            </div>
+        }
+
+        <table class="table table-bordered table-striped">
+            <thead class="thead-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>Department Name</th>
+                    <th>Created Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var department in Model)
+                {
+                    <tr>
+                        <td>@department.DepartmentID</td>
+                        <td>@department.DepartmentName</td>
+                        <td>@department.CreatedDate.ToString("yyyy-MM-dd")</td>
+                        <td>@department.Status</td>
+                        <td>
+                            <a href="/Department/Edit/@department.DepartmentID" class="btn btn-warning btn-sm">Edit</a>
+                            <a href="/Department/Delete/@department.DepartmentID" class="btn btn-danger btn-sm">Delete</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <!-- SIMPLE COUNT CHECK INSTEAD OF Any() -->
+        @{
+            var departmentCount = 0;
+            foreach (var item in Model) { departmentCount++; }
+        }
+
+        @if (departmentCount == 0)
+        {
+            <div class="alert alert-info">
+                No departments found. Click "Create New Department" to add the first department.
+            </div>
+        }
+    </div>
+
+    <script src="~/Scripts/jquery-3.4.1.js"></script>
+    <script src="~/Scripts/bootstrap.js"></script>
+</body>
+</html>

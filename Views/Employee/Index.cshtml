@@ -1,0 +1,230 @@
+﻿@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employees - MIS Portal</title>
+    <link href="~/Content/bootstrap.css" rel="stylesheet" />
+    <style>
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        .table-bordered th, .table-bordered td {
+            border: 1px solid #dee2e6;
+            padding: 8px;
+        }
+
+        .table-striped tbody tr:nth-child(odd) {
+            background-color: rgba(0,0,0,.05);
+        }
+
+        .thead-dark th {
+            background-color: #343a40;
+            color: white;
+        }
+
+        .btn {
+            padding: 4px 8px;
+            margin: 2px;
+            border-radius: 4px;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 12px;
+        }
+
+        .btn-success {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .btn-info {
+            background-color: #17a2b8;
+            color: white;
+        }
+
+        .btn-warning {
+            background-color: #ffc107;
+            color: black;
+        }
+
+        .btn-danger {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        .btn-sm {
+            padding: 3px 6px;
+            font-size: 11px;
+        }
+
+        .alert {
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+        }
+
+        .alert-success {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+        }
+
+        .alert-info {
+            background-color: #d1ecf1;
+            border-color: #bee5eb;
+            color: #0c5460;
+        }
+
+        .filter-card {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+            .filter-card h5 {
+                margin-top: 0;
+                color: #495057;
+            }
+    </style>
+</head>
+<body>
+    <div class="container body-content">
+        <h2>Employee Management</h2>
+
+        <!-- FILTERS SECTION -->
+        <div class="filter-card">
+            <h5>🔍 Search & Filters</h5>
+            <form method="get" action="/Employee">
+                <div class="row">
+                    <div class="col-md-3">
+                        <label>Name Search</label>
+                        <input type="text" name="searchString" class="form-control"
+                               value="@ViewBag.SearchString" placeholder="Enter employee name" />
+                    </div>
+                    <div class="col-md-2">
+                        <label>Status</label>
+                        <select name="statusFilter" class="form-control">
+                            <option value="">All Status</option>
+                            <option value="Active" @(ViewBag.StatusFilter == "Active" ? "selected" : "")>Active</option>
+                            <option value="Inactive" @(ViewBag.StatusFilter == "Inactive" ? "selected" : "")>Inactive</option>
+                            <option value="On Leave" @(ViewBag.StatusFilter == "On Leave" ? "selected" : "")>On Leave</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label>From Date</label>
+                        <input type="date" name="fromDate" class="form-control"
+                               value="@ViewBag.FromDate" />
+                    </div>
+                    <div class="col-md-2">
+                        <label>To Date</label>
+                        <input type="date" name="toDate" class="form-control"
+                               value="@ViewBag.ToDate" />
+                    </div>
+                    <div class="col-md-3">
+                        <label>&nbsp;</label>
+                        <div>
+                            <button type="submit" class="btn btn-primary">Apply Filters</button>
+                            <a href="/Employee" class="btn btn-secondary">Clear</a>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <p>
+            <a href="/Employee/Create" class="btn btn-success">Create New Employee</a>
+            <a href="/Department" class="btn btn-primary">Manage Departments</a>
+        </p>
+
+        <!-- Success Message -->
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success">
+                <strong>Success!</strong> @TempData["SuccessMessage"]
+            </div>
+        }
+
+        <!-- Error Message -->
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger">
+                <strong>Error!</strong> @Html.Raw(TempData["ErrorMessage"])
+            </div>
+        }
+
+        <table class="table table-bordered table-striped">
+            <thead class="thead-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>Full Name</th>
+                    <th>Gender</th>
+                    <th>Date of Birth</th>
+                    <th>Department</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var employee in Model)
+                {
+                    <tr>
+                        <td>@employee.EmployeeID</td>
+                        <td>@employee.FullName</td>
+                        <td>@employee.Gender</td>
+                        <td>@employee.DOB.ToString("yyyy-MM-dd")</td>
+                        <td>
+                            @{
+                                var departments = ViewBag.Departments as List<MISWebPortal.Controllers.DepartmentController.Department>;
+                                var departmentName = "Not Assigned";
+                                if (departments != null)
+                                {
+                                    var dept = departments.FirstOrDefault(d => d.DepartmentID == employee.DepartmentID);
+                                    departmentName = dept?.DepartmentName ?? "Not Assigned";
+                                }
+                            }
+                            @departmentName
+                        </td>
+                        <td>
+                            <span class="badge @(employee.Status == "Active" ? "badge-success" :
+                                               employee.Status == "Inactive" ? "badge-danger" :
+                                               "badge-warning")">
+                                @employee.Status
+                            </span>
+                        </td>
+                        <td>
+                            <a href="/Employee/Details/@employee.EmployeeID" class="btn btn-info btn-sm">Details</a>
+                            <a href="/Employee/Edit/@employee.EmployeeID" class="btn btn-warning btn-sm">Edit</a>
+                            <a href="/Employee/Delete/@employee.EmployeeID" class="btn btn-danger btn-sm">Delete</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <!-- SIMPLE COUNT CHECK -->
+        @{
+            var employeeCount = 0;
+            foreach (var item in Model) { employeeCount++; }
+        }
+
+        @if (employeeCount == 0)
+        {
+            <div class="alert alert-info">
+                No employees found. @(ViewBag.SearchString != null ? "Try different filters." : "Click 'Create New Employee' to add the first employee.")
+            </div>
+        }
+    </div>
+
+    <script src="~/Scripts/jquery-3.4.1.js"></script>
+    <script src="~/Scripts/bootstrap.js"></script>
+</body>
+</html>

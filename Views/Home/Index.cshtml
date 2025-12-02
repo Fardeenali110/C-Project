@@ -1,0 +1,72 @@
+﻿@model MISWebPortal.Models.DashboardViewModel
+
+@{
+    ViewBag.Title = "Dashboard";
+}
+
+<div class="container-fluid">
+    <h2>Management Dashboard</h2>
+
+    <!-- Summary Cards -->
+    <div class="row">
+        <div class="col-md-4">
+            <div class="dashboard-card card-employees">
+                <h3>@Model.TotalEmployees</h3>
+                <p>Total Employees</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="dashboard-card card-departments">
+                <h3>@Model.TotalDepartments</h3>
+                <p>Departments</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="dashboard-card card-projects">
+                <h3>@Model.ActiveProjects</h3>
+                <p>Active Projects</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Recent Activity</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.AnyRecentActivities)
+                    {
+                        <ul class="list-group">
+                            @foreach (var activity in Model.RecentActivities)
+                            {
+                                <li class="list-group-item">
+                                    @activity.Description
+                                    <small class="text-muted float-right">@activity.Timestamp</small>
+                                </li>
+                            }
+                        </ul>
+                    }
+                    else
+                    {
+                        <p class="text-muted">No recent activity</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Chart Placeholder -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Monthly Overview</h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">Chart will be implemented in next phase</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
